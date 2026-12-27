@@ -111,5 +111,15 @@ h1{font-size:clamp(44px,min(14.6vw,19vh),170px)}
 
 @media(max-width:819px){.popups .p3{display:none}.pop{width:min(200px,54vw)}.p1{left:3%;top:0}.p2{right:3%;top:auto;bottom:62%}.p2{bottom:auto;top:0}.p1{top:44%;left:2%}}
 
-#loading{position:fixed;left:12px;bottom:12px;z-index:4;margin:0;padding:4px 10px;background:var(--night);color:var(--cyan);font:700 15px var(--body,sans-serif);pointer-events:none}
 .credit a{color:inherit}
+
+/* écran de chargement : rien n'est utilisable tant que le mégabloc n'est pas là */
+html:has(#loading),html:has(#loading) body{overflow:hidden}
+#loading{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;touch-action:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px),var(--night);transition:opacity .5s,visibility .5s}
+#loading.done{opacity:0;visibility:hidden}
+#loading .what{font:900 clamp(30px,8vw,64px)/1 var(--display)}
+#loading .n{font:900 clamp(84px,26vw,200px)/.9 var(--display);color:var(--acid);text-shadow:4px 0 var(--mag),-4px 0 var(--cyan);font-variant-numeric:tabular-nums}
+#loading .gauge{width:min(440px,82vw);height:18px;border:2px solid var(--cyan);padding:3px}
+#loading .gauge i{display:block;height:100%;width:0;background:var(--mag);transition:width .25s}
+#skip{min-height:44px;padding:0 16px;border:2px solid var(--cyan);background:none;color:var(--paper);font-weight:700}
+#skip[hidden]{display:none}

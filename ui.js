@@ -1,5 +1,23 @@
 // Tout ce qui marche sans 3D : apparitions, navigation, démos.
 (() => {
+  // écran de chargement : la page reste inerte derrière lui ; city.js le fait avancer puis le retire
+  const veil = document.getElementById('loading'), behind = [...document.querySelectorAll('main, #hud')];
+  behind.forEach(el => el.inert = true);
+  const late = setTimeout(() => { document.getElementById('skip').hidden = false; }, 25000);
+  window.boot = {
+    set(p) {
+      const n = Math.round(p * 100);
+      document.getElementById('loadPct').textContent = n + ' %';
+      veil.querySelector('.gauge').setAttribute('aria-valuenow', n);
+      veil.querySelector('.gauge i').style.width = n + '%';
+    },
+    done() {
+      if (!veil.isConnected || veil.classList.contains('done')) return;
+      clearTimeout(late); behind.forEach(el => el.inert = false);
+      veil.classList.add('done'); setTimeout(() => veil.remove(), 500);
+    }
+  };
+  document.getElementById('skip').addEventListener('click', window.boot.done);
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('in', e.isIntersecting)), { threshold: .2 });
   $$('.poster, .turn').forEach(el => io.observe(el));

@@ -9,8 +9,8 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 
-const world = window.world, canvas = document.getElementById('city'), note = document.getElementById('loading');
-const fail = why => { document.body.classList.add('nogl'); if (note) note.remove(); throw new Error(why); };
+const world = window.world, canvas = document.getElementById('city'), boot = window.boot;
+const fail = why => { document.body.classList.add('nogl'); boot.done(); throw new Error(why); };
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); }
 catch { fail('WebGL indisponible'); }
@@ -177,14 +177,16 @@ function bake(name, root) {
   return { name, parts, box, screen, list: [] };
 }
 let loaded = 0;
+// 90 % pour les fichiers, le reste pour le montage de la scène et la première image
+const step = () => boot.set(++loaded / (NAMES.length + 6) * .9);
 async function load(name) {
   const res = await fetch(`models/${name}.bin`); if (!res.ok) throw new Error(name);
   let buf = await res.arrayBuffer();
   const head = new Uint8Array(buf, 0, 2);
   if (head[0] === 0x1f && head[1] === 0x8b) buf = await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   const g = await gltf.parseAsync(buf, '');
-  if (note) note.textContent = `Le mégabloc arrive… ${Math.round(++loaded / NAMES.length * 100)} %`;
   models[name] = bake(name, g.scene);
+  step();
 }
 const dummy = new THREE.Object3D();
 /** pose un modèle : x, y du sol, z de sa face arrière */
@@ -206,7 +208,7 @@ function flushModels() {
 
 /* ---------- végétation : de vraies feuilles, qui poussent quand le chantier passe ---------- */
 const texLoader = new THREE.TextureLoader();
-const tex = url => new Promise((ok, ko) => texLoader.load(url, t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; ok(t); }, undefined, ko));
+const tex = url => new Promise((ok, ko) => texLoader.load(url, t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; step(); ok(t); }, undefined, ko));
 function growing(map, sway, axis) {
   const m = new THREE.MeshStandardMaterial({ map, alphaTest: .45, side: THREE.DoubleSide, roughness: .8, emissive: '#1c3308', emissiveIntensity: .35 });
   m.customProgramCacheKey = () => 'grow-' + axis;
@@ -606,6 +608,7 @@ function frame(now) {
   finish.uniforms.t.value = t; finish.uniforms.k.value = still ? 0 : Math.max(0, 1 - fix * 2.5) * .8;
   renderer.info.reset();
   composer.render();
+  if (frames === 2) { boot.set(1); boot.done(); }
 }
 
 async function start() {
@@ -633,7 +636,6 @@ async function start() {
     renderer.shadowMap.needsUpdate = true;
     ready = true;
     document.body.classList.add('city-ready');
-    note?.remove();
     requestAnimationFrame(frame);
   } catch (err) { console.error(err); fail('Décor 3D indisponible'); }
 }
