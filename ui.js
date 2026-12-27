@@ -37,6 +37,22 @@
   $$('[data-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.go)));
   $$('#popups button').forEach(b => b.addEventListener('click', () => b.parentElement.classList.add('gone')));
 
+  // un téléphone se reconnaît à son écran, même tourné ; tout le reste a droit à la tablette
+  const tablet = () => Math.min(screen.width, screen.height) >= 600;
+  function fit() {
+    const box = $('#demo .frame'), view = $('#screen'), f = view.querySelector('iframe');
+    if (!f) return;
+    box.classList.toggle('tab', tablet());
+    if (!tablet()) { view.style.cssText = f.style.cssText = ''; return; }
+    const upright = matchMedia('(pointer: coarse)').matches && innerHeight > innerWidth;
+    const [w, h] = upright ? [820, 1100] : [1180, 760];
+    const bar = $('#demo .bar').offsetHeight || 63;
+    const k = Math.min(1, (innerWidth * .96 - 40) / w, (innerHeight * .95 - bar - 40) / h);
+    view.style.width = w * k + 'px'; view.style.height = h * k + 'px';
+    f.style.width = w + 'px'; f.style.height = h + 'px'; f.style.transform = `scale(${k})`;
+  }
+  addEventListener('resize', fit);
+
   let opener = null;
   function open(btn) {
     opener = btn;
@@ -45,6 +61,7 @@
     $('#screen').replaceChildren(f);
     $('#demoTitle').textContent = btn.dataset.title; 
     $('#demo').hidden = false; document.body.classList.add('locked'); state.paused = true;
+    fit();
     $('#demoClose').focus({ preventScroll: true });
   }
   function close() {
