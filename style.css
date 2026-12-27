@@ -85,7 +85,9 @@ body.fixed .big:active{box-shadow:0 0 0 var(--sun)}
 #demo .bar b{flex:1;font:900 21px var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #demo .bar button{min-height:44px;display:inline-flex;align-items:center;padding:0 12px;border:2px solid var(--cyan);background:none;color:var(--paper);font-weight:700;white-space:nowrap}
 #demo .screen{flex:1;min-height:0;background:#fff}#demo iframe{width:100%;height:100%;border:0;display:block}
-@media(min-width:700px){#demo .frame{width:430px;height:min(880px,94vh);border:3px solid var(--cyan);border-radius:26px;overflow:hidden;box-shadow:14px 14px 0 var(--mag)}}
+/* sur ordinateur et tablette : cadre tablette (paysage ou portrait selon l'écran) ; sur téléphone : plein écran */
+@media(min-width:700px) and (min-height:600px){#demo .frame{width:min(1180px,94vw);height:min(820px,92vh);height:min(820px,92dvh);border:12px solid #07060a;outline:3px solid var(--cyan);border-radius:30px;overflow:hidden;box-shadow:14px 14px 0 3px var(--mag)}}
+@media(min-width:700px) and (min-height:600px) and (orientation:portrait){#demo .frame{width:min(820px,92vw);height:min(1180px,92vh);height:min(1180px,92dvh)}}
 body.locked{overflow:hidden}
 
 .nogl #city{background:linear-gradient(var(--night),var(--cosmos))}
