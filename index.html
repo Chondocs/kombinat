@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Kombinat Chondo, les machines de Charles Nourry</title>
+<meta name="claude:search" content="Portfolio en 3D de Charles Nourry. Dans une ville saturée, on remonte un mégabâtiment qui se répare et se couvre de nature et d'énergie verte, en visitant ses applications : Le village sans chef, Atelier des rues de Tours, Calepin et Buzzer Dynasty, avec des démos jouables.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;900&family=Rubik+Glitch&family=Sofia+Sans+Condensed:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="broken">
+<canvas id="city" aria-hidden="true"></canvas>
+<div id="scan" aria-hidden="true"></div>
+
+<p id="loading" role="status">Le mégabloc arrive…</p>
+<header id="hud">
+  <div class="meter" role="group" aria-label="Réparation du monde">
+    <b id="pct">0 %</b>
+    <span class="bar"><i id="fill"></i></span>
+    <em id="state">Panne générale</em>
+  </div>
+  <nav id="stops" aria-label="Aller à une création">
+    <button type="button" data-go="village">1</button>
+    <button type="button" data-go="rues">2</button>
+    <button type="button" data-go="calepin">3</button>
+    <button type="button" data-go="buzzer">4</button>
+  </nav>
+</header>
+
+<main>
+<section class="hero" id="top">
+  <div class="popups" id="popups">
+    <div class="pop p1"><span>ERREUR 402</span><p>Votre abonnement à la réalité a expiré.</p><button type="button">Ignorer</button></div>
+    <div class="pop p2"><span>OFFRE FLASH</span><p>Louez votre propre fenêtre pour 9,99 par mois.</p><button type="button">Non merci</button></div>
+    <div class="pop p3"><span>AVIS</span><p>Le futur est momentanément indisponible.</p><button type="button">On va le réparer</button></div>
+  </div>
+  <h1><span class="g" data-t="KOMBINAT">KOMBINAT</span><span class="g" data-t="CHONDO">CHONDO</span></h1>
+  <p class="lede">Les applications que Charles Nourry fabrique près de Tours. La ville déborde et le mégabloc tombe en ruine. Faites défiler pour le réparer, étage par étage.</p>
+  <button type="button" class="big" data-go="village">Commencer la réparation</button>
+  <p class="hint">Touchez l’immeuble pour y planter des tournesols.</p>
+</section>
+
+<section class="stop" id="village">
+  <article class="poster">
+    <h2>Le village sans chef</h2>
+    <p class="claim">Trente foyers, une rivière, et personne pour commander. Ou bien si ?</p>
+    <p>Un village en 3D au bord de la Loire. On choisit qui décide, comment on produit et où va la technique. Puis on lance des campagnes, et la société glisse, année après année.</p>
+    <ul class="tags"><li>Simulation</li><li>3D</li><li>Jeu de société</li></ul>
+    <div class="acts">
+      <button type="button" class="big" data-demo="apps/village.html" data-title="Le village sans chef">Jouer ici</button>
+      <a href="https://github.com/Chondocs/village-sans-chef" target="_blank" rel="noopener">Voir le code</a>
+    </div>
+  </article>
+</section>
+
+<section class="stop" id="rues">
+  <article class="poster">
+    <h2>Atelier des rues de Tours</h2>
+    <p class="claim">La voirie appartient à ceux qui la dessinent.</p>
+    <p>Une carte de Tours Métropole où l’on change l’usage des rues, trace des lignes de tram et de bus, et voit tout de suite combien d’habitants sont desservis.</p>
+    <ul class="tags"><li>Carte</li><li>Urbanisme</li><li>Données OpenStreetMap</li></ul>
+    <div class="acts">
+      <button type="button" class="big" data-demo="apps/rues.html" data-title="Atelier des rues de Tours">Dessiner ici</button>
+      <a href="https://chondocs.github.io/atelier-rues-tours/" target="_blank" rel="noopener">Ouvrir le site</a>
+      <a href="https://github.com/Chondocs/atelier-rues-tours" target="_blank" rel="noopener">Voir le code</a>
+    </div>
+  </article>
+</section>
+
+<div class="turn" id="turn">
+  <p><span>Le mégabloc</span><span>appartient désormais</span><span>à ses habitants.</span></p>
+</div>
+
+<section class="stop" id="calepin">
+  <article class="poster">
+    <h2>Calepin</h2>
+    <p class="claim">Ce qu’on apprend ne se perd plus dans une discussion.</p>
+    <p>Un carnet de poche pour les checklists, les tutos pas à pas avec minuteur et les décisions à trancher, importés depuis une conversation avec Claude. Tout reste sur le téléphone.</p>
+    <ul class="tags"><li>Appli mobile</li><li>Hors ligne</li><li>Sans compte</li></ul>
+    <div class="acts">
+      <button type="button" class="big" data-demo="apps/calepin.html" data-title="Calepin">Feuilleter ici</button>
+      <a href="https://chondocs.github.io/calepin/" target="_blank" rel="noopener">Ouvrir l’appli</a>
+      <a href="https://github.com/Chondocs/calepin" target="_blank" rel="noopener">Voir le code</a>
+    </div>
+  </article>
+</section>
+
+<section class="stop" id="buzzer">
+  <article class="poster">
+    <h2>Buzzer Dynasty</h2>
+    <p class="claim">Des paniers pour tous, jour et nuit.</p>
+    <p>Un jeu idle de basket, façon borne d’arcade des années 90. On tire, on recrute, on monte son club saison après saison, jusqu’au Hall of Fame.</p>
+    <ul class="tags"><li>Jeu</li><li>Basket</li><li>Français et anglais</li></ul>
+    <div class="acts">
+      <button type="button" class="big" data-demo="apps/buzzer/index.html" data-title="Buzzer Dynasty">Tirer ici</button>
+      <a href="https://chondocs.github.io/Idle-baller/" target="_blank" rel="noopener">Ouvrir le jeu</a>
+      <a href="https://github.com/Chondocs/Idle-baller" target="_blank" rel="noopener">Voir le code</a>
+    </div>
+  </article>
+</section>
+
+<section class="end" id="fin">
+  <h2>Le mégabloc respire.</h2>
+  <p>Quatre machines, construites par une personne et beaucoup de curiosité. D’autres sont sur l’établi.</p>
+  <ul class="list">
+    <li><button type="button" data-go="village">Le village sans chef</button></li>
+    <li><button type="button" data-go="rues">Atelier des rues de Tours</button></li>
+    <li><button type="button" data-go="calepin">Calepin</button></li>
+    <li><button type="button" data-go="buzzer">Buzzer Dynasty</button></li>
+  </ul>
+  <a class="big" href="https://github.com/Chondocs" target="_blank" rel="noopener">Tout le code sur GitHub</a>
+  <p class="count" id="count" role="status"></p>
+  <button type="button" class="again" data-go="top">Tout casser à nouveau</button>
+  <p class="credit">Le site et les applications ont été codés avec Claude. Décor 3D : <a href="https://vinish.dev/free-3d-models/cyberpunk-city-kit/">Cyberpunk City Kit</a> de vinish.dev (<a href="https://creativecommons.org/licenses/by/4.0/deed.fr">CC BY 4.0</a>), modèles allégés et rééclairés. Feuilles : ambientCG (CC0). Modèles 3D du village : Kay Lousberg (KayKit, CC0).</p>
+</section>
+</main>
+
+<div id="demo" hidden role="dialog" aria-modal="true" aria-labelledby="demoTitle">
+  <div class="frame">
+    <div class="bar"><b id="demoTitle"></b><button type="button" id="demoClose">Fermer</button></div>
+    <div class="screen" id="screen"></div>
+  </div>
+</div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"}}</script>
+<script src="ui.js"></script>
+<script type="module" src="city.js"></script>
+</body>
+</html>

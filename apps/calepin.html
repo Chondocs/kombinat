@@ -1,0 +1,934 @@
+<!doctype html>
+<html lang="fr">
+<head><script>(()=>{const P='vitrine:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)}})()</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Calepin">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#5B2BFF">
+
+<title>Calepin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<style>
+/* Affiche sérigraphiée : aplats francs, titres condensés géants, motifs géométriques à angles droits ou vifs.
+   Chaque écran ouvre sur sa couverture pleine page, qui se replie en en-tête. Jamais d'arrondi, de carte ni de souligné. */
+:root{
+  --bg:#F3EEFF; --surface:#FFFFFF; --tint:#E3D8FF; --ink:#17104A; --muted:#524B85;
+  --violet:#5B2BFF; --tang:#FF6A2B; --lemon:#FFE500; --mint:#19E3A2; --pink:#FF5FAE; --night:#17104A;
+  --accent:var(--violet); --on-accent:#FFFFFF;
+  --c-check:var(--lemon); --c-tuto:var(--mint); --c-deci:var(--pink); --c-proj:var(--violet); --on-color:#17104A;
+  --f:'Plus Jakarta Sans',system-ui,sans-serif; --d:'Bricolage Grotesque','Plus Jakarta Sans',system-ui,sans-serif;
+  --F:600px; --sp:100px; --c:var(--violet); --on:#FFF; color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--bg:#100A33; --surface:#1D1550; --tint:#2D2275; --ink:#F4F0FF; --muted:#BDB4F0; color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#100A33; --surface:#1D1550; --tint:#2D2275; --ink:#F4F0FF; --muted:#BDB4F0; color-scheme:dark}
+*{box-sizing:border-box;border-radius:0}
+[hidden]{display:none!important}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f);font-size:16px;line-height:1.5;font-weight:500;font-variant-numeric:tabular-nums;overflow-x:clip;
+  padding:0 max(16px,env(safe-area-inset-right,0px)) 120px max(16px,env(safe-area-inset-left,0px))}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0;text-align:left}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+h1,h2,h3{font-family:var(--d);font-stretch:78%;margin:0;text-wrap:balance;line-height:1;font-weight:750;letter-spacing:-.005em}
+p{margin:0}
+.ic{width:48px;height:48px;display:grid;place-items:center;font-size:1.7rem;background:var(--night);color:#fff;text-align:center}
+.ic svg{width:22px;height:22px}
+.pill{background:var(--night);color:#fff;font-size:.9rem;font-weight:700;padding:8px 16px;min-height:48px}
+
+/* couverture : en flux, collée en haut par sticky. Le navigateur fait le repli, sans JS à chaque image. */
+.hd{position:sticky;z-index:6;top:0;min-height:var(--F);display:flex;flex-direction:column;background:var(--c);color:var(--on);
+  margin:0 calc(-1 * max(16px,env(safe-area-inset-right,0px))) 0 calc(-1 * max(16px,env(safe-area-inset-left,0px)))}
+.hd.slim{min-height:0;height:var(--C)}
+.hd-cov{flex:1;display:flex;flex-direction:column;width:100%;max-width:460px;margin:0 auto;transition:opacity .2s}
+.hd[data-compact="1"] .hd-cov{opacity:0;pointer-events:none}
+.hd-main{display:flex;flex-direction:column;gap:6px;padding:calc(env(safe-area-inset-top,0px) + 68px) 16px 16px}
+.hd-title{font-size:var(--t0,5rem);font-weight:800;font-stretch:75%;line-height:.9;overflow-wrap:anywhere}
+.eyebrow{font-size:1rem;font-weight:700}
+.hd-sub{font-size:1.05rem;font-weight:700;max-width:34ch}
+.hd-top{position:fixed;z-index:8;left:50%;translate:-50% 0;width:min(100%,460px);padding:0 16px;top:calc(env(safe-area-inset-top,0px) + 8px);display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+.hd-top>*{pointer-events:auto}
+.hd-c{position:absolute;left:max(16px,calc(50% - 214px));right:max(16px,calc(50% - 214px));bottom:0;height:var(--cc,60px);padding-top:8px;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+.hd[data-compact="1"] .hd-c{opacity:1;visibility:visible}
+.hc-row{height:48px;display:flex;align-items:center;padding-left:calc(var(--bk,0) * 60px);padding-right:var(--rk,56px)}
+.hc-title{font-size:1.5rem;font-stretch:75%;font-weight:800;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.hc-rec{height:36px;margin-top:4px;display:flex;align-items:center;gap:12px}
+.hc-rec .bar{flex:1}
+
+/* blocs de couverture : un bloc = une information, la partie foncée = l'avancement */
+.blocks{flex:1;display:flex;flex-direction:column}
+.blk{flex:1;min-height:104px;position:relative;display:grid;grid-template-columns:1fr auto;align-content:center;align-items:center;gap:4px 12px;width:100%;padding:16px;background:var(--pc);color:var(--night);transition:filter .15s}
+.blk:active{filter:brightness(.92)}
+.blk-t{font-family:var(--d);font-stretch:75%;font-size:2.1rem;font-weight:800;line-height:1;text-wrap:balance}
+.blk-s{grid-column:1;font-weight:700;font-size:.92rem}
+.blk-n{grid-column:2;grid-row:1/3;font-family:var(--d);font-stretch:75%;font-size:4.2rem;font-weight:800;line-height:1}
+.blk i{position:absolute;left:0;bottom:0;height:8px;background:var(--night)}
+.level{flex:1;min-height:200px;position:relative;margin-top:8px}
+.level-fill{position:absolute;left:0;right:0;bottom:0;height:calc(var(--v) * 1%);background:var(--night);transition:height .4s cubic-bezier(.2,.8,.2,1)}
+.level-n{position:absolute;left:16px;bottom:16px;font-family:var(--d);font-stretch:75%;font-weight:800;font-size:9rem;line-height:.8;color:var(--night)}
+.level-top{position:absolute;inset:0;clip-path:inset(calc((100 - var(--v)) * 1%) 0 0 0);transition:clip-path .4s cubic-bezier(.2,.8,.2,1)}
+.level-top .level-n{color:#fff}
+.rc-big{font-family:var(--d);font-stretch:78%;font-size:2.1rem;font-weight:750;line-height:1;margin-top:6px}
+.level-n small{font-size:.35em}
+
+.mstrip{display:flex;gap:3px;align-items:flex-end;height:28px;flex:1;min-width:0}
+.msw{flex:1;height:7px;background:currentColor} .msw-doing{height:17px} .msw-done{height:28px}
+.cd{flex:1;height:8px;background:#17104A40;position:relative;align-self:center}
+.cd::before{content:"";position:absolute;inset:-18px 0}
+.cd.past{background:var(--night)} .cd.cur{background:var(--night);height:20px}
+.ct{font-size:.9rem;font-weight:800;white-space:nowrap}
+.bar{height:16px;background:repeating-linear-gradient(90deg,#17104A33 0 6px,transparent 6px 10px)}
+.bar i{display:block;height:100%;background:var(--night);transition:width .35s}
+.bud{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
+.bud div{display:flex;flex-direction:column}
+.bud span{font-size:.9rem;font-weight:700}
+.bud b{font-family:var(--d);font-stretch:75%;font-size:2.8rem;font-weight:800;line-height:1}
+.tgs{display:flex;gap:12px;flex-wrap:wrap;font-weight:800;font-size:.9rem}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 24px;background:var(--accent);color:var(--on-accent);font-weight:800;text-align:center;transition:transform .12s,filter .12s}
+.btn:active{transform:scale(.97);filter:brightness(.92)}
+.btn.ghost{background:var(--tint);color:var(--ink)}
+.btn.sm{min-height:48px;padding:0 20px}
+.btn.wide{width:100%}
+
+
+@media (max-height:720px){.hd-title{font-size:min(var(--t0),4.2rem)}.hd-sub{display:none}.blk{min-height:84px;padding:10px 16px}.blk-n{font-size:3.2rem}}
+
+/* page */
+.app{max-width:460px;margin:0 auto;min-height:calc(100svh - var(--C) - 120px);padding-top:20px;display:flex;flex-direction:column;gap:24px}
+.search{width:100%;min-height:56px;border:0;background:var(--tint);color:var(--ink);font:inherit;font-size:1.1rem;font-weight:700;padding:0 16px}
+.search::placeholder{color:var(--muted)}
+.tabs{display:flex;flex-wrap:wrap;gap:4px}
+.tb{padding:0 16px;font-weight:800;background:var(--tint);min-height:48px;display:flex;align-items:center}
+.tb[aria-pressed="true"]{background:var(--night);color:#fff}
+.list{display:flex;flex-direction:column;gap:4px}
+.row{display:flex;align-items:stretch;gap:14px;width:100%;min-height:76px}
+.row:active{transform:translateX(6px)}
+.mk{flex:none;width:56px;display:grid;place-items:center;background:var(--c)}
+.mk::after{content:"";width:22px;height:22px;background:var(--night)}
+.mk-tuto::after{clip-path:polygon(10% 0,100% 50%,10% 100%)}
+.mk-decision::after{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.rb{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;flex:1;padding:10px 0}
+.rt{font-family:var(--d);font-stretch:80%;font-weight:750;font-size:1.45rem;line-height:1.1;text-wrap:balance}
+.rs{font-size:.88rem;color:var(--muted);font-weight:600}
+.stt{align-self:center;font-size:.82rem;font-weight:800;white-space:nowrap;padding:4px 8px}
+.stt-todo{color:var(--muted)}
+.stt-doing{background:var(--night);color:#fff}
+.stt-done{background:var(--mint);color:var(--night)}
+.empty{color:var(--muted);padding:22px 0}
+.grp{display:flex;flex-direction:column;gap:4px}
+.grp+.grp{margin-top:12px}
+.grp-h{font-size:2rem;margin-bottom:6px}
+.pjcs{display:flex;flex-direction:column;margin:0 -16px}
+.pjc{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 12px;width:100%;min-height:104px;padding:14px 16px;background:var(--pc);color:var(--night)}
+.pjc:active{transform:translateX(6px)}
+.pjc-t{font-family:var(--d);font-stretch:75%;font-size:2.1rem;font-weight:800;line-height:1}
+.pjc-p{font-family:var(--d);font-stretch:75%;font-size:3.6rem;font-weight:800;line-height:1;grid-row:span 2;grid-column:2;grid-row-start:1}
+.pjc-r{font-weight:800;font-size:.9rem}
+
+/* checklist */
+.sec{display:flex;flex-direction:column;gap:4px}
+.sec h3,.sub-h{font-size:1.8rem}
+.items{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.it{display:flex;align-items:center;gap:16px;width:100%;min-height:68px;padding:8px 14px 8px 8px;background:var(--surface)}
+.box{flex:none;width:52px;height:52px;background:var(--tint);position:relative}
+.it.on{background:var(--tint)}
+.it.on .box{background:var(--mint)}
+.it.on .box::after{content:"";position:absolute;left:19px;top:9px;width:13px;height:27px;border:solid var(--night);border-width:0 6px 6px 0;transform:rotate(40deg)}
+.itx{flex:1;min-width:0;font-size:1.15rem;font-weight:700}
+.it.on .itx{color:var(--muted)}
+.pr{font-family:var(--d);font-stretch:80%;font-size:1.5rem;font-weight:750}
+
+/* tuto */
+.dots{display:flex;gap:4px}
+.step{display:flex;flex-direction:column;gap:16px}
+.sn{display:flex;align-items:flex-end;gap:12px;margin:-20px -16px 0;padding:28px 16px 16px;background:var(--night);color:#fff}
+.sn b{font-family:var(--d);font-stretch:75%;font-size:11rem;font-weight:800;line-height:.8;color:var(--mint)}
+.sn>span{font-weight:800;font-size:1.2rem}
+.step h2{font-size:3rem;line-height:.95}
+.sd{font-size:1.15rem;line-height:1.6;max-width:60ch}
+.alert{font-weight:800;font-size:1.1rem;background:var(--pink);color:var(--night);margin:0 -16px;padding:16px;display:flex;gap:12px;align-items:center}
+.alert::before{content:"!";flex:none;font-family:var(--d);font-size:2.6rem;line-height:1;font-weight:800}
+.timer{display:flex;flex-direction:column;gap:12px;margin:0 -16px;padding:20px 16px;background:var(--lemon);color:var(--night)}
+.tdisp{font-family:var(--d);font-stretch:75%;font-size:7rem;line-height:.9;font-weight:800}
+.timer .btn{background:var(--night);color:#fff} .timer .btn.ghost{background:#fff;color:var(--night)}
+.trow{display:flex;gap:8px;flex-wrap:wrap}
+.nav2{display:grid;grid-template-columns:1fr 1.4fr;gap:4px}
+.all{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.all button{display:flex;align-items:stretch;gap:14px;width:100%;min-height:56px;background:var(--surface)}
+.all .n{flex:none;width:56px;display:grid;place-items:center;font-family:var(--d);font-size:1.6rem;font-weight:800;background:var(--tint)}
+.all .tx{align-self:center;font-weight:700;padding:8px 0}
+.all .cur{background:var(--night);color:#fff}
+.all .cur .n,.all .past .n{background:var(--mint);color:var(--night)}
+.all .past .tx{color:var(--muted)}
+
+/* décision */
+.opt{display:flex;flex-direction:column;gap:0}
+.opt h3{font-size:2.6rem;background:var(--night);color:#fff;margin:0 -16px;padding:18px 16px}
+.pc{list-style:none;margin:0 -16px;padding:0;display:flex;flex-direction:column;gap:2px}
+.pc li{display:flex;gap:14px;align-items:center;font-size:1.1rem;font-weight:700;padding:14px 16px;color:var(--night)}
+.pc li.pro{background:var(--mint)} .pc li.con{background:var(--pink)}
+.pm{flex:none;width:28px;text-align:center;font-family:var(--d);font-weight:800;font-size:2.2rem;line-height:1}
+.note{font-family:var(--d);font-stretch:80%;font-weight:750;font-size:1.8rem;line-height:1.1;background:var(--lemon);color:var(--night);margin:0 -16px;padding:20px 16px}
+
+/* import */
+.imp{width:100%;min-height:220px;border:0;background:var(--surface);color:var(--ink);font-family:ui-monospace,Menlo,monospace;font-size:.8rem;line-height:1.5;padding:14px;resize:vertical}
+.msg{font-weight:700}
+.msg.err{background:var(--pink);color:var(--night);padding:12px 14px}
+.msg.ok{background:var(--mint);color:var(--night);padding:12px 14px}
+.msg:empty{display:none}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.how{display:flex;flex-direction:column;gap:4px}
+.how p{background:var(--surface);padding:14px 16px}
+
+/* schémas + photos */
+.media{margin:0 -16px;padding:0 16px;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.fig{flex:0 0 88%;scroll-snap-align:center;display:flex;flex-direction:column;gap:6px;margin:0}
+.fig:only-child{flex-basis:100%}
+.fig img{display:block;width:100%;aspect-ratio:4/3}
+.fig.sch img{object-fit:contain;background:#F7F4FF}
+.fig.pho img{object-fit:cover}
+.fig figcaption{font-size:.86rem;font-weight:600;color:var(--muted);min-height:1.2em}
+.lb{position:fixed;inset:0;z-index:20;background:#0B091EEE;display:grid;place-items:center;padding:16px}
+.lb img{max-width:100%;max-height:88svh;object-fit:contain}
+.lb.sch img{background:#F7F4FF;width:100%}
+.lb button{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);right:16px;width:48px;height:48px;color:#fff;font-size:1.6rem;text-align:center}
+.step .btn.sm{align-self:flex-start}
+
+/* ajouts : saisie, courses, choix, mains occupées, journal */
+.fld{width:100%;min-height:52px;border:0;background:var(--surface);color:var(--ink);font:inherit;font-weight:700;padding:12px 14px}
+textarea.fld{min-height:96px;resize:vertical;font-weight:500}
+.fld::placeholder{color:var(--muted);font-weight:600}
+.add{display:grid;grid-template-columns:1fr 84px 56px;gap:4px}
+.add .btn,.sq{min-height:52px;min-width:52px;padding:0;font-size:1.5rem}
+.paid{display:flex;align-items:center;gap:12px;background:var(--tint);padding:0 8px 8px 76px;font-weight:700;font-size:.9rem}
+.paid .fld{width:110px;min-height:44px;padding:8px 12px}
+.ed{display:flex;flex-direction:column;gap:4px;background:var(--tint);padding:12px;margin:0 -12px}
+.ed label{font-weight:800;font-size:.85rem;margin-top:6px}
+.ed-r{display:grid;grid-template-columns:1fr 84px 52px;gap:4px}
+.ed-r.one{grid-template-columns:1fr 52px}
+.pick{min-height:60px;background:var(--night);color:#fff;font-weight:800;text-align:center;width:100%}
+.pick.on{background:var(--mint);color:var(--night)}
+.warn{display:flex;flex-direction:column;gap:12px;background:var(--pink);color:var(--night);margin:0 -16px;padding:20px 16px;font-weight:700}
+.warn .btn{background:var(--night);color:#fff}
+.total{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:800}
+.total b{font-family:var(--d);font-stretch:75%;font-size:4rem;line-height:1}
+.entry{display:flex;flex-direction:column;gap:8px;background:var(--surface);padding:14px 16px}
+.entry time{font-weight:800;font-size:.85rem;color:var(--muted)}
+.entry img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.entry p{white-space:pre-wrap;overflow-wrap:anywhere}
+.hands{position:fixed;inset:0;z-index:15;background:var(--night);color:#fff;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 8px) 16px calc(env(safe-area-inset-bottom,0px) + 12px)}
+.hands-h{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:800}
+.hands-h .ic{background:#fff;color:var(--night)}
+.hands-b{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;justify-content:center;gap:20px;font-size:2rem;font-weight:700;line-height:1.35;padding:16px 0}
+.hands-b h2{font-size:4rem;line-height:.95;color:var(--mint)}
+.hands-b .al{background:var(--pink);color:var(--night);margin:0 -16px;padding:14px 16px}
+.hands-n{display:grid;grid-template-columns:1fr 2fr;gap:4px}
+.hands-n .btn{min-height:110px;font-size:1.3rem}
+.hands-n .btn.ghost{background:#2D2275;color:#fff}
+
+/* navigation : un bloc qui glisse sous l'onglet actif */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:7;background:var(--surface);padding:8px max(8px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));view-transition-name:nav}
+.nav-in{max-width:444px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);position:relative}
+.ind{position:absolute;top:0;bottom:0;left:0;width:25%;background:var(--night);transform:translateX(calc(var(--i,0) * 100%));transition:transform .38s cubic-bezier(.3,1.25,.4,1)}
+:root[data-theme="dark"] .ind{background:var(--violet)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ind{background:var(--violet)}}
+.tab{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:56px;font-size:.75rem;font-weight:800;text-align:center;color:var(--muted);transition:color .2s}
+.tab svg{width:24px;height:24px}
+.tab[aria-current="page"]{color:#fff}
+::view-transition-old(root){animation:out .14s ease both}
+::view-transition-new(root){animation:in .28s cubic-bezier(.2,.8,.2,1) both}
+::view-transition-old(nav){display:none}
+::view-transition-new(nav){animation:none}
+@keyframes out{to{opacity:0}}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9;background:var(--night);color:#fff;padding:12px 20px;font-weight:800;max-width:88vw;text-align:center}
+.bit{position:fixed;width:12px;height:12px;z-index:15;pointer-events:none}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}::view-transition-old(root),::view-transition-new(root){animation:none}}
+</style>
+</head>
+<body>
+<div class="hd-top" id="top"></div>
+<header class="hd" id="hd"></header>
+<div class="app" id="app"></div>
+<nav class="nav" id="navbar" aria-label="Navigation"><div class="nav-in" id="nav"></div></nav>
+<div class="toast" id="toast" role="status" hidden></div>
+<input type="file" id="photo" accept="image/*" hidden>
+<div class="lb" id="lb" hidden></div>
+<div class="hands" id="hands" role="dialog" aria-label="Mode mains occupées" hidden></div>
+<div id="probe" style="position:fixed;left:0;top:0;width:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px)"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sum = a => a.reduce((x, y) => x + y, 0);
+const TYPES = {
+  checklist: {label: 'Checklist', color: 'var(--c-check)'},
+  tuto: {label: 'Tuto', color: 'var(--c-tuto)'},
+  decision: {label: 'Décision', color: 'var(--c-deci)'}
+};
+const STAT = {todo: 'À faire', doing: 'En cours', done: 'Fini'};
+const NEXT = {todo: 'doing', doing: 'done', done: 'todo'};
+
+const S = {
+  tab: 'accueil', open: null, q: '', f: 'tout', pf: 'tous', steps: {}, timers: {}, imp: '', lock: null, cover: true,
+  projOpen: null, del: null, pt: 'fiche', edit: false, courses: false, hands: null, lastExport: 0, projets: [], fiches: []
+};
+
+/* ---------- helpers ---------- */
+const activeProj = () => S.projets.find(p => S.fiches.some(f => f.projet === p.id && f.statut === 'doing')) || S.projets[0];
+const cur = () => S.fiches.find(f => f.id === S.open);
+const allItems = f => f.sections.flatMap(s => s.items);
+function fmt(sec) {
+  const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60, p = n => String(n).padStart(2, '0');
+  return h ? `${h}:${p(m)}:${p(s)}` : `${p(m)}:${p(s)}`;
+}
+const cost = i => i.reel ?? i.prix ?? 0;
+const euro = n => Number(n.toFixed(2)).toLocaleString('fr-FR') + ' €';
+const num = v => { const n = parseFloat(String(v).replace(',', '.')); return Number.isFinite(n) && n >= 0 ? n : null; };
+const day = t => new Date(t).toLocaleDateString('fr-FR', {day: 'numeric', month: 'long'});
+function autoStatus(f) {
+  if (f.type !== 'checklist') return;
+  const it = allItems(f), n = it.filter(i => i.done).length;
+  f.statut = n === 0 ? 'todo' : n === it.length ? 'done' : 'doing';
+}
+function meta(f) {
+  if (f.type === 'checklist') {
+    const it = allItems(f), done = it.filter(i => i.done).length, tot = sum(it.map(i => i.prix || 0));
+    return `${done}/${it.length} cochés` + (tot ? ` · ≈ ${tot} €` : '');
+  }
+  if (f.type === 'decision' && f.options[f.choix]) return 'Choisi : ' + f.options[f.choix].titre;
+  if (f.type === 'tuto') return `${f.etapes.length} étape${f.etapes.length > 1 ? 's' : ''}`;
+  return `${f.options.length} option${f.options.length > 1 ? 's' : ''}`;
+}
+let toastT;
+function toast(m) {
+  const t = $('#toast'); t.textContent = m; t.hidden = false;
+  clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2200);
+}
+function toText(f) {
+  let o = `${TYPES[f.type].label} : ${f.titre}\n${f.sous || ''}\n`;
+  if (f.type === 'checklist') f.sections.forEach(s => { if (s.titre) o += `\n${s.titre}\n`; s.items.forEach(i => { o += `[${i.done ? 'x' : ' '}] ${i.t}${i.prix ? ' (' + i.prix + ' €)' : ''}\n`; }); });
+  if (f.type === 'tuto') f.etapes.forEach((e, k) => { o += `\n${k + 1}. ${e.t} : ${e.d}`; });
+  if (f.type === 'decision') f.options.forEach(p => { o += `\n${p.titre}\n` + p.pour.map(x => '+ ' + x).join('\n') + '\n' + p.contre.map(x => '- ' + x).join('\n') + '\n'; });
+  return o.trim();
+}
+
+/* ---------- stockage local ---------- */
+const DB = {
+  db: null,
+  open() {
+    return this.db ? Promise.resolve(this.db) : new Promise((res, rej) => {
+      const r = indexedDB.open('vitrine-calepin', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('kv');
+      r.onsuccess = () => { this.db = r.result; res(r.result); };
+      r.onerror = () => rej(r.error);
+    });
+  },
+  async get(k) {
+    const db = await this.open();
+    return new Promise((res, rej) => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+  },
+  async set(k, v) {
+    const db = await this.open();
+    return new Promise((res, rej) => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = () => res(); t.onerror = () => rej(t.error); });
+  }
+};
+let saveT;
+function save() {
+  clearTimeout(saveT);
+  saveT = setTimeout(() => DB.set('state', {projets: S.projets, fiches: S.fiches, steps: S.steps, timers: S.timers, lastExport: S.lastExport}).catch(() => toast('Sauvegarde impossible')), 250);
+}
+function exported() { S.lastExport = Date.now(); save(); render(true); }
+async function exportAll() {
+  const json = JSON.stringify({projets: S.projets, fiches: S.fiches}, null, 1);
+  const name = 'calepin-sauvegarde-' + new Date().toISOString().slice(0, 10) + '.json';
+  const file = new File([json], name, {type: 'application/json'});
+  try {
+    if (navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file]}); exported(); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); exported();
+}
+
+/* ---------- cover / header ---------- */
+let C = 80, INS = 0;
+function measure() {
+  INS = $('#probe').offsetHeight;
+  C = INS + (S.c2 ? 112 : 68);
+  const r = document.documentElement.style, hd = $('#hd');
+  r.setProperty('--C', C + 'px');
+  r.setProperty('--F', Math.max(window.innerHeight - $('#navbar').offsetHeight, C + 300) + 'px');
+  hd.style.setProperty('--cc', (C - INS) + 'px');
+  hd.style.top = Math.min(0, C - hd.offsetHeight) + 'px';
+}
+function layout() {
+  const hd = $('#hd'), range = hd.offsetHeight - C;
+  hd.dataset.compact = !S.cover || window.scrollY > range * .6 ? '1' : '0';
+}
+window.addEventListener('scroll', layout, {passive: true});
+window.addEventListener('resize', () => { measure(); layout(); });
+
+const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+const pl1 = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`;
+const titleSize = t => Math.max(3.4, Math.min(8, 49 / Math.max(...String(t).split(/\s+/).map(w => w.length)))).toFixed(2) + 'rem';
+const HUES = ['var(--lemon)', 'var(--mint)', 'var(--pink)', 'var(--tang)'];
+const HUE = {checklist: 'var(--lemon)', tuto: 'var(--mint)', decision: 'var(--pink)'};
+function share(f) {
+  if (f.statut === 'done') return 100;
+  if (f.type === 'checklist') return pct(allItems(f).filter(i => i.done).length, allItems(f).length);
+  if (f.type === 'tuto') return pct(S.steps[f.id] || 0, f.etapes.length);
+  return 0;
+}
+const blk = (color, title, sub, n, fill, attrs) => `<button class="blk" style="--pc:${color}" ${attrs}><span class="blk-t">${esc(title)}</span><span class="blk-n">${n}</span><span class="blk-s">${esc(sub)}</span>${fill === null ? '' : `<i style="width:${fill}%"></i>`}</button>`;
+const blocks = a => a.length ? `<div class="blocks">${a.join('')}</div>` : '';
+const level = v => `<div class="level" style="--v:${v}"><div class="level-fill"></div><span class="level-n">${v}<small>%</small></span><div class="level-top" aria-hidden="true"><span class="level-n">${v}<small>%</small></span></div></div>`;
+function topHTML(c) {
+  return `${c.back ? '<button class="ic" data-a="back" aria-label="Retour">←</button>' : '<span></span>'}${c.right || ''}`;
+}
+function hdHTML(c) {
+  const cover = c.cover ? `<div class="hd-cov"><div class="hd-main">
+      ${c.eyebrow ? `<p class="eyebrow">${esc(c.eyebrow)}</p>` : ''}
+      <h1 class="hd-title" style="--t0:${titleSize(c.title)}">${esc(c.title)}</h1>
+      ${c.sub ? `<p class="hd-sub">${esc(c.sub)}</p>` : ''}
+      ${c.rec || ''}
+    </div>${c.art || ''}</div>` : '';
+  return `${cover}<div class="hd-c" style="--bk:${c.back ? 1 : 0};--rk:${c.rk || 56}px"><div class="hc-row"><h2 class="hc-title">${esc(c.title)}</h2></div>${c.c2 ? `<div class="hc-rec">${c.c2}</div>` : ''}</div>`;
+}
+const THEME_BTN = '<button class="ic" data-a="theme" aria-label="Changer de thème"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="3" width="18" height="18"/><path d="M12 3h9v18h-9z" fill="currentColor"/></svg></button>';
+
+/* ---------- views ---------- */
+const svg = d => `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="${d}"/></svg>`;
+const ICON = {
+  accueil: svg('M12 2 22 11V22H14.5V15H9.5V22H2V11Z'),
+  projets: svg('M2 3H10L12.5 6H22V21H2Z'),
+  fiches: svg('M4 2H20V22H4ZM7 7V9H17V7ZM7 11V13H17V11ZM7 15V17H13V15Z'),
+  importer: svg('M10 2H14V11H18L12 17 6 11H10ZM3 19H21V22H3Z')
+};
+const TABS = [['accueil', 'Accueil'], ['projets', 'Projets'], ['fiches', 'Fiches'], ['importer', 'Importer']];
+function paintNav() {
+  const el = $('#nav');
+  if (!el.firstChild) el.innerHTML = '<span class="ind"></span>' + TABS.map(([k, l]) => `<button class="tab" data-a="tab" data-t="${k}">${ICON[k]}<span>${l}</span></button>`).join('');
+  el.style.setProperty('--i', TABS.findIndex(t => t[0] === S.tab));
+  el.querySelectorAll('.tab').forEach(b => b.toggleAttribute('aria-current', false));
+  el.querySelector(`[data-t="${S.tab}"]`).setAttribute('aria-current', 'page');
+}
+function row(f, sp) {
+  const T = TYPES[f.type], pj = sp === true && f.projet ? S.projets.find(p => p.id === f.projet) : null;
+  return `<button class="row" style="--c:${T.color}" data-a="open" data-id="${esc(f.id)}"><span class="mk mk-${f.type}"></span><span class="rb"><span class="rt">${esc(f.titre)}</span><span class="rs">${pj ? esc(pj.titre) + ' · ' : ''}${T.label} · ${meta(f)}</span></span><span class="stt stt-${f.statut}">${f.statut === 'done' ? '✓ ' : ''}${STAT[f.statut]}</span></button>`;
+}
+function listHTML() {
+  const q = S.q.trim().toLowerCase();
+  const rows = S.fiches.filter(f => (S.f === 'tout' || f.type === S.f) && (S.pf === 'tous' || f.projet === S.pf) && (!q || (f.titre + ' ' + (f.tags || []).join(' ')).toLowerCase().includes(q)));
+  if (!rows.length) return '<p class="empty">' + (S.fiches.length ? 'Aucune fiche ne correspond.' : 'Aucune fiche pour l\'instant.') + '</p>';
+  return [['doing', 'En cours'], ['todo', 'À faire'], ['done', 'Finies']].map(([st, l]) => {
+    const g = rows.filter(f => f.statut === st);
+    return g.length ? `<section class="grp"><h3 class="grp-h">${l} · ${g.length}</h3>${g.map(f => row(f, true)).join('')}</section>` : '';
+  }).join('');
+}
+function progress(p) {
+  const fs = S.fiches.filter(f => f.projet === p.id);
+  return {fs, done: fs.filter(f => f.statut === 'done').length, doing: fs.filter(f => f.statut === 'doing').length};
+}
+function stripC2(fs) {
+  const done = fs.filter(f => f.statut === 'done').length, doing = fs.filter(f => f.statut === 'doing').length;
+  return `<div class="mstrip">${fs.map(f => `<span class="msw msw-${f.statut}" style="--c:${TYPES[f.type].color}"></span>`).join('')}</div><span class="ct">${done}/${fs.length} finies · ${doing} en cours</span>`;
+}
+const projC2 = p => stripC2(progress(p).fs);
+function checkC2(f) {
+  const it = allItems(f), done = it.filter(i => i.done).length, pct = it.length ? Math.round(done / it.length * 100) : 0;
+  const est = sum(it.map(i => i.prix || 0)), got = sum(it.filter(i => i.done).map(cost));
+  return `<div class="bar"><i style="width:${pct}%"></i></div><span class="ct">${done}/${it.length} cochés${est ? ` · ${got}/${est} €` : ''}</span>`;
+}
+function tutoC2(f) {
+  const n = f.etapes.length, i = Math.min(S.steps[f.id] || 0, n - 1);
+  return `<div class="mstrip">${f.etapes.map((_, k) => `<button class="cd ${k === i ? 'cur' : ''} ${k < i ? 'past' : ''}" data-a="goto" data-i="${k}" aria-label="Étape ${k + 1}"></button>`).join('')}</div><span class="ct">Étape ${i + 1}/${n}</span>`;
+}
+function accueilView() {
+  const d = new Date().toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric', month: 'long'});
+  const p = activeProj(), doing = S.fiches.filter(f => f.statut === 'doing');
+  const todo = S.fiches.filter(f => f.statut === 'todo' && (!p || f.projet === p.id));
+  const shown = (doing.length ? doing : todo).slice(0, 4);
+  const rest = todo.filter(f => !shown.includes(f)).slice(0, 4);
+  const bl = shown.map(f => blk(HUE[f.type], f.titre, meta(f), share(f) + '%', share(f), `data-a="open" data-id="${esc(f.id)}"`));
+  const empty = !S.fiches.length;
+  return {
+    cfg: {cover: true, skin: 'violet', eyebrow: d, title: 'Accueil', right: THEME_BTN,
+      sub: empty ? 'Importe ta première fiche depuis une discussion avec Claude.' : doing.length ? 'On reprend où tu en étais.' : 'Rien en cours, à toi de choisir.',
+      art: empty ? blocks([blk('var(--lemon)', 'Importer une fiche', 'Fichier ou texte JSON', '+', null, 'data-a="tab" data-t="importer"')]) : blocks(bl),
+      c2: S.fiches.length ? stripC2(p ? progress(p).fs : S.fiches) : null},
+    body: (toBuy().length ? `<button class="btn wide" data-a="courses">Courses : ${pl1(toBuy().length, 'article')}</button>` : '') +
+      (rest.length ? `<section class="grp"><h3 class="grp-h">Ensuite</h3>${rest.map(f => row(f, true)).join('')}</section>` : '') +
+      (S.fiches.length && Date.now() - S.lastExport > 14 * 864e5 ? `<section class="warn"><p>${S.lastExport ? 'Dernière sauvegarde le ' + day(S.lastExport) + '.' : 'Tu n\'as pas encore de sauvegarde.'} Tes fiches ne sont que sur ce téléphone.</p><button class="btn" data-a="export">Sauvegarder maintenant</button></section>` : '')
+  };
+}
+function fichesView() {
+  const n = S.fiches.length, c = t => S.fiches.filter(f => f.type === t).length;
+  const fl = [['tout', 'Tout'], ['checklist', 'Listes'], ['tuto', 'Tutos'], ['decision', 'Choix']]
+    .map(([k, l]) => `<button class="tb" data-a="filter" data-f="${k}" aria-pressed="${S.f === k}">${l}</button>`).join('');
+  const pl = S.projets.length > 1 ? `<div class="tabs" role="group" aria-label="Filtrer par projet">` +
+    [['tous', 'Tous les projets'], ...S.projets.map(p => [p.id, p.titre])].map(([k, l]) => `<button class="tb" data-a="pfilter" data-p="${esc(k)}" aria-pressed="${S.pf === k}">${esc(l)}</button>`).join('') + `</div>` : '';
+  return {
+    cfg: {cover: true, skin: 'tang', title: 'Fiches', right: THEME_BTN,
+      art: blocks([['checklist', 'Listes'], ['tuto', 'Tutos'], ['decision', 'Choix']].map(([k, l], i) => {
+        const fs = S.fiches.filter(f => f.type === k), done = fs.filter(f => f.statut === 'done').length;
+        return blk(HUE[k], l, `${done} sur ${fs.length} finie${done > 1 ? 's' : ''}`, fs.length, pct(done, fs.length), `data-a="kind" data-f="${k}"`);
+      })),
+      c2: `<span class="ct">${pl1(n, 'fiche')}</span>`},
+    body: `<input class="search" id="q" type="search" placeholder="Chercher un titre ou un tag" aria-label="Chercher" value="${esc(S.q)}">
+      <div class="tabs" role="group" aria-label="Filtrer par type">${fl}</div>${pl}
+      <div class="list" id="list">${listHTML()}</div>${NEWBAR()}`
+  };
+}
+const delBtn = (k, label) => `<button class="btn ghost wide" data-a="del" data-k="${esc(k)}">${S.del === k ? 'Touche encore pour confirmer' : label}</button>`;
+function projetsView() {
+  if (S.projOpen && S.projets.some(x => x.id === S.projOpen)) {
+    const p = S.projets.find(x => x.id === S.projOpen), pr = progress(p), todo = pr.fs.length - pr.done - pr.doing;
+    return {
+      cfg: {art: level(pct(pr.done, pr.fs.length)), skin: 'tang', cover: true, back: true, eyebrow: 'Projet', title: p.titre, sub: p.desc, right: THEME_BTN, 
+        c2: projC2(p)},
+      body: `<div class="list">${pr.fs.map(f => row(f)).join('')}</div><button class="btn wide" data-a="point">Faire le point avec Claude</button>` + NEWBAR() + journalHTML(p) + delBtn('p:' + p.id, 'Supprimer le projet (les fiches restent)')
+    };
+  }
+  const n = S.projets.length, doing = S.fiches.filter(f => f.statut === 'doing').length;
+  const loose = S.fiches.filter(f => !f.projet || !S.projets.some(p => p.id === f.projet));
+  const grp = (t, fs) => fs.length ? `<section class="grp"><h3 class="grp-h">${esc(t)}</h3>${fs.map(f => row(f)).join('')}</section>` : '';
+  const pjBlk = (pj, k) => { const q = progress(pj), v = pct(q.done, q.fs.length); return blk(HUES[k % 4], pj.titre, `${q.done} sur ${q.fs.length} finie${q.done > 1 ? 's' : ''}, ${q.doing} en cours`, v + '%', v, `data-a="proj" data-id="${esc(pj.id)}"`); };
+  return {
+    cfg: {cover: true, skin: 'violet', title: 'Projets', right: THEME_BTN, sub: n ? '' : 'Aucun projet pour l\'instant.',
+      art: blocks(S.projets.map(pjBlk)),
+      c2: `<span class="ct">${pl1(n, 'projet')} · ${pl1(doing, 'fiche')} en cours</span>`},
+    body: (S.projets.map(pj => grp(pj.titre, progress(pj).fs)).join('') + grp('Sans projet', loose)) || '<p class="empty">Aucun projet pour l\'instant. Il apparaît quand tu importes une fiche rattachée à un projet.</p>'
+  };
+}
+function checkBody(f) {
+  let h = '';
+  f.sections.forEach((s, si) => {
+    h += `<section class="sec">${s.titre ? `<h3>${esc(s.titre)}</h3>` : ''}<ul class="items">` +
+      s.items.map((i, ii) => `<li><button class="it ${i.done ? 'on' : ''}" role="checkbox" aria-checked="${!!i.done}" data-a="toggle" data-s="${si}" data-i="${ii}"><span class="box"></span><span class="itx">${esc(i.t)}</span>${i.prix ? `<span class="pr">${euro(cost(i))}</span>` : ''}</button>${i.done ? `<label class="paid">Prix payé <input class="fld" inputmode="decimal" data-paid="${si}.${ii}" value="${i.reel ?? ''}" placeholder="${i.prix || '€'}"></label>` : ''}</li>`).join('') + `</ul></section>`;
+  });
+  return h + `<div class="add"><input class="fld" id="add-t" placeholder="Ajouter un article" aria-label="Nouvel article" enterkeyhint="done"><input class="fld" id="add-p" inputmode="decimal" placeholder="€" aria-label="Prix estimé"><button class="btn" data-a="add" aria-label="Ajouter">+</button></div>`;
+}
+function checkRec(f) {
+  const items = allItems(f), done = items.filter(i => i.done).length;
+  const est = sum(items.map(i => i.prix || 0)), got = sum(items.filter(i => i.done).map(cost));
+  return `<p class="rc-big">${done} sur ${items.length} cochés</p>` +
+    (est ? `<div class="bud"><div><span>Budget estimé</span><b>${euro(est)}</b></div><div><span>Payé ou au panier</span><b>${euro(got)}</b></div></div>` : '');
+}
+function timerHTML(f, i, st) {
+  const t = S.timers[f.id + ':' + i], left = t ? t.left : st.timer, run = t && t.run;
+  const label = run ? 'Pause' : (t && t.left < st.timer && t.left > 0 ? 'Reprendre' : 'Lancer le minuteur');
+  return `<div class="timer"><span class="tdisp" id="tdisp"><span class="hl">${fmt(left)}</span></span><div class="trow"><button class="btn sm" data-a="timer">${label}</button><button class="btn sm ghost" data-a="treset">Remettre à zéro</button></div></div>`;
+}
+const svgURI = svg => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+function figs(items) {
+  return items.map(it => it.svg
+    ? `<figure class="fig sch"><img src="${svgURI(it.svg)}" alt="${esc(it.legende || 'Schéma')}" data-a="lb"><figcaption>${esc(it.legende || '')}</figcaption></figure>`
+    : `<figure class="fig pho"><img src="${it.src}" alt="Photo" data-a="lb"><figcaption>${esc(it.cap || '')}</figcaption></figure>`).join('');
+}
+function stepMedia(st) {
+  const items = [...(st.schema ? [st.schema] : []), ...(st.photos || [])];
+  return items.length ? `<div class="media">${figs(items)}</div>` : '';
+}
+function mediaSection(f) {
+  const items = [...(f.schemas || []), ...(f.photos || [])];
+  return `<section class="sec"><h3>Schémas et photos</h3>${items.length ? `<div class="media">${figs(items)}</div>` : '<p class="rs">Rien pour l\'instant.</p>'}
+    <label class="btn ghost wide" for="photo" data-a="pt" data-t="fiche">Ajouter une photo</label></section>`;
+}
+function shrink(file) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, 1400 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        res(c.toDataURL('image/jpeg', 0.82));
+      };
+      img.onerror = rej; img.src = r.result;
+    };
+    r.onerror = rej; r.readAsDataURL(file);
+  });
+}
+function tutoBody(f) {
+  const n = f.etapes.length, i = Math.min(S.steps[f.id] || 0, n - 1), st = f.etapes[i];
+  const dots = f.etapes.map((_, k) => `<button class="dot ${k === i ? 'cur' : ''} ${k < i ? 'past' : ''}" data-a="goto" data-i="${k}" aria-label="Étape ${k + 1}"></button>`).join('');
+  return `<button class="btn wide" data-a="hands">Mode mains occupées</button><article class="step"><div class="sn"><b><span class="hl hl-t">${i + 1}</span></b><span>sur ${n}</span></div><h2>${esc(st.t)}</h2>${stepMedia(st)}<p class="sd">${esc(st.d)}</p>
+      ${st.alerte ? `<p class="alert"><span class="hl hl-d">${esc(st.alerte)}</span></p>` : ''}${st.timer ? timerHTML(f, i, st) : ''}<label class="btn sm ghost" for="photo" data-a="pt" data-t="step">+ Photo sur cette étape</label></article>
+    <div class="nav2"><button class="btn ghost" data-a="step" data-d="-1" ${i === 0 ? 'disabled' : ''}>Précédent</button>
+      <button class="btn" data-a="step" data-d="1">${i === n - 1 ? 'Terminer le tuto' : 'Étape suivante'}</button></div>
+    <h3 class="sub-h">Toutes les étapes</h3>
+    <ol class="all" style="margin-top:-14px">${f.etapes.map((e, k) => `<li><button class="${k === i ? 'cur' : ''} ${k < i ? 'past' : ''}" data-a="goto" data-i="${k}"><span class="n">${k + 1}</span><span class="tx">${esc(e.t)}</span></button></li>`).join('')}</ol>`;
+}
+function deciBody(f) {
+  return f.options.map((o, k) => `<section class="opt"><h3>${esc(o.titre)}</h3><ul class="pc">` +
+    o.pour.map(x => `<li class="pro"><span class="pm">+</span><span>${esc(x)}</span></li>`).join('') +
+    o.contre.map(x => `<li class="con"><span class="pm">−</span><span>${esc(x)}</span></li>`).join('') + `</ul><button class="pick ${f.choix === k ? 'on' : ''}" data-a="pick" data-k="${k}">${f.choix === k ? '✓ Choisi le ' + day(f.choixLe) + ' · annuler' : 'Je choisis ' + esc(o.titre)}</button></section>`).join('') +
+    (f.note ? `<p class="note"><span class="hl">${esc(f.note)}</span></p>` : '');
+}
+function ficheView(f) {
+  const T = TYPES[f.type];
+  const status = `<button class="pill" data-a="status" aria-label="Changer le statut">${STAT[f.statut]}</button>`;
+  const cfg = {skin: {checklist: 'lemon', tuto: 'mint', decision: 'pink'}[f.type], back: true, title: f.titre, sub: f.sous, right: status, rk: 124, eyebrow: T.label};
+  let body;
+  if (f.type === 'checklist') { cfg.cover = true; cfg.rec = checkRec(f); cfg.art = level(share({...f, statut: ''})); cfg.c2 = checkC2(f); body = checkBody(f); }
+  else if (f.type === 'decision') { cfg.cover = true; cfg.art = blocks(f.options.map((o, k) => blk(HUES[k % 2 ? 1 : 0], o.titre, `${o.pour.length} pour, ${o.contre.length} contre`, k + 1, null, 'data-a="see"'))); cfg.c2 = `<span class="ct">${f.options.length} option${f.options.length > 1 ? 's' : ''} à comparer</span>`; body = deciBody(f); }
+  else { cfg.cover = false; cfg.c2 = tutoC2(f); body = tutoBody(f); }
+  if (S.edit) { cfg.cover = false; return {cfg, body: editHTML(f)}; }
+  return {cfg, body: body + `<button class="btn ghost wide" data-a="edit">Modifier la fiche</button>` + mediaSection(f) + `<button class="btn ghost wide" data-a="copy">Copier le contexte</button>` + delBtn('f:' + f.id, 'Supprimer la fiche')};
+}
+/* ---------- édition ---------- */
+const inp = (path, v, label, extra = '') => `<input class="fld" data-path="${path}" value="${esc(v)}" aria-label="${label}" ${extra}>`;
+const rm = (list, i) => `<button class="btn ghost sq" data-a="rm" data-list="${list}" data-i="${i}" aria-label="Retirer">✕</button>`;
+const more = (list, label) => `<button class="btn ghost wide" data-a="more" data-list="${list}">${label}</button>`;
+function editHTML(f) {
+  let h = `<div class="ed"><label>Titre</label>${inp('titre', f.titre, 'Titre')}<label>Sous-titre</label>${inp('sous', f.sous || '', 'Sous-titre')}</div>`;
+  if (f.type === 'checklist') f.sections.forEach((s, si) => {
+    h += `<div class="ed"><label>Rubrique</label>${inp(`sections.${si}.titre`, s.titre, 'Rubrique')}${s.items.map((i, ii) => `<div class="ed-r">${inp(`sections.${si}.items.${ii}.t`, i.t, 'Article')}${inp(`sections.${si}.items.${ii}.prix`, i.prix || '', 'Prix estimé', 'inputmode="decimal" placeholder="€"')}${rm(`sections.${si}.items`, ii)}</div>`).join('')}${more(`sections.${si}.items`, '+ Article')}</div>`;
+  });
+  if (f.type === 'checklist') h += more('sections', '+ Rubrique');
+  if (f.type === 'tuto') h += f.etapes.map((e, k) => `<div class="ed"><label>Étape ${k + 1}</label><div class="ed-r one">${inp(`etapes.${k}.t`, e.t, 'Titre de l\'étape')}${rm('etapes', k)}</div><textarea class="fld" data-path="etapes.${k}.d" aria-label="Description">${esc(e.d)}</textarea>${inp(`etapes.${k}.alerte`, e.alerte || '', 'Alerte', 'placeholder="Point d\'attention (facultatif)"')}${inp(`etapes.${k}.min`, e.timer ? e.timer / 60 : '', 'Minuteur en minutes', 'inputmode="decimal" placeholder="Minuteur en minutes (facultatif)"')}</div>`).join('') + more('etapes', '+ Étape');
+  if (f.type === 'decision') h += f.options.map((o, k) => `<div class="ed"><label>Option ${k + 1}</label><div class="ed-r one">${inp(`options.${k}.titre`, o.titre, 'Nom de l\'option')}${rm('options', k)}</div><label>Pour (une ligne par argument)</label><textarea class="fld" data-path="options.${k}.pour">${esc(o.pour.join('\n'))}</textarea><label>Contre</label><textarea class="fld" data-path="options.${k}.contre">${esc(o.contre.join('\n'))}</textarea></div>`).join('') + more('options', '+ Option');
+  return h + `<button class="btn wide" data-a="edit">Terminé</button>`;
+}
+const at = (o, path) => path.split('.').reduce((x, k) => x[k], o);
+function setPath(f, path, v) {
+  const keys = path.split('.'), last = keys.pop(), o = keys.reduce((x, k) => x[k], f);
+  if (last === 'prix') o.prix = num(v) || 0;
+  else if (last === 'min') o.timer = Math.round((num(v) || 0) * 60);
+  else if (last === 'pour' || last === 'contre') o[last] = v.split('\n').filter(x => x.trim());
+  else if (last === 'titre' && !keys.length && !v.trim()) return;
+  else o[last] = v;
+}
+function blank(list) {
+  if (list === 'sections') return {titre: '', items: []};
+  if (list === 'etapes') return {t: 'Nouvelle étape', d: '', timer: 0, alerte: '', schema: null, photos: []};
+  if (list === 'options') return {titre: 'Nouvelle option', pour: [], contre: []};
+  return {t: 'Nouvel article', prix: 0, done: false};
+}
+function newFiche(type, projet) {
+  const f = {id: type + '-' + Date.now().toString(36), type, titre: {checklist: 'Nouvelle liste', tuto: 'Nouveau tuto', decision: 'Nouveau choix'}[type], sous: '', tags: [], projet: projet || null, statut: 'todo', photos: [], schemas: []};
+  if (type === 'checklist') f.sections = [{titre: '', items: []}];
+  if (type === 'tuto') f.etapes = [blank('etapes')];
+  if (type === 'decision') { f.options = [blank('options'), blank('options')]; f.note = ''; }
+  S.fiches.unshift(f); S.open = f.id; S.edit = true; save(); go();
+}
+const NEWBAR = () => `<section class="grp"><h3 class="grp-h">Créer</h3><div class="tabs">${[['checklist', '+ Liste'], ['tuto', '+ Tuto'], ['decision', '+ Choix']].map(([k, l]) => `<button class="tb" data-a="new" data-type="${k}">${l}</button>`).join('')}</div></section>`;
+
+/* ---------- courses : tout ce qui reste à acheter ---------- */
+const shopLists = () => S.fiches.filter(f => f.type === 'checklist' && allItems(f).some(i => i.prix));
+const toBuy = () => shopLists().flatMap(f => f.sections.flatMap((s, si) => s.items.map((i, ii) => ({f, i, si, ii})))).filter(x => !x.i.done);
+function coursesView() {
+  const left = toBuy(), total = sum(left.map(x => x.i.prix || 0));
+  const body = shopLists().map(f => { const g = left.filter(x => x.f === f); return g.length ? `<section class="sec"><h3>${esc(f.titre)}</h3><ul class="items">${g.map(x => `<li><button class="it" role="checkbox" aria-checked="false" data-a="buy" data-id="${esc(f.id)}" data-s="${x.si}" data-i="${x.ii}"><span class="box"></span><span class="itx">${esc(x.i.t)}</span>${x.i.prix ? `<span class="pr">${euro(x.i.prix)}</span>` : ''}</button></li>`).join('')}</ul></section>` : ''; }).join('');
+  return {cfg: {cover: false, skin: 'lemon', back: true, title: 'Courses', c2: `<span class="ct">${pl1(left.length, 'article')} · environ ${euro(total)}</span>`},
+    body: body || '<p class="empty">Plus rien à acheter.</p>'};
+}
+
+/* ---------- journal et point d'un projet ---------- */
+function journalHTML(p) {
+  const j = p.journal || [];
+  return `<section class="grp"><h3 class="grp-h">Journal</h3><textarea class="fld" id="note" placeholder="Une note sur l'avancée" aria-label="Nouvelle note"></textarea><div class="row2"><button class="btn" data-a="note">Ajouter la note</button><label class="btn ghost" for="photo" data-a="pt" data-t="journal">Ajouter une photo</label></div>
+    ${j.map((e, k) => `<article class="entry"><time>${day(e.d)}</time>${e.src ? `<img src="${e.src}" alt="Photo du ${day(e.d)}" data-a="lb">` : `<p>${esc(e.t)}</p>`}<button class="btn sm ghost" data-a="del" data-k="j:${k}">${S.del === 'j:' + k ? 'Touche encore pour confirmer' : 'Retirer'}</button></article>`).reverse().join('')}</section>`;
+}
+function pointText(p) {
+  const {fs} = progress(p);
+  let o = `Point sur le projet « ${p.titre} » au ${day(Date.now())}\n${p.desc || ''}\n`;
+  fs.forEach(f => {
+    o += `\n## ${f.titre} (${TYPES[f.type].label}, ${STAT[f.statut].toLowerCase()})\n`;
+    if (f.type === 'checklist') { const it = allItems(f); o += it.map(i => `[${i.done ? 'x' : ' '}] ${i.t}${i.prix || i.reel != null ? ` (estimé ${euro(i.prix || 0)}${i.reel != null ? ', payé ' + euro(i.reel) : ''})` : ''}`).join('\n') + '\n'; }
+    if (f.type === 'tuto') o += `Étape ${Math.min((S.steps[f.id] || 0) + 1, f.etapes.length)} sur ${f.etapes.length}\n`;
+    if (f.type === 'decision') o += f.options[f.choix] ? `Choisi : ${f.options[f.choix].titre}\n` : `Pas encore tranché : ${f.options.map(x => x.titre).join(' / ')}\n`;
+  });
+  const est = sum(fs.filter(f => f.type === 'checklist').flatMap(allItems).map(i => i.prix || 0));
+  const got = sum(fs.filter(f => f.type === 'checklist').flatMap(allItems).filter(i => i.done).map(cost));
+  o += `\nBudget estimé : ${euro(est)}, dépensé ou au panier : ${euro(got)}\n`;
+  const notes = (p.journal || []).filter(e => e.t);
+  if (notes.length) o += '\nNotes :\n' + notes.map(e => `- ${day(e.d)} : ${e.t}`).join('\n');
+  return o.trim();
+}
+function copy(txt) {
+  (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast('Copié, colle-le dans ta discussion')).catch(() => toast('Copie refusée par ce navigateur'));
+}
+
+/* ---------- mains occupées ---------- */
+function paintHands() {
+  const el = $('#hands'), f = S.hands && S.fiches.find(x => x.id === S.hands);
+  if (!f) { el.hidden = true; return; }
+  const n = f.etapes.length, i = Math.min(S.steps[f.id] || 0, n - 1), e = f.etapes[i];
+  el.innerHTML = `<div class="hands-h"><span>Étape ${i + 1} sur ${n}</span><button class="ic" data-a="unhands" aria-label="Quitter">✕</button></div>
+    <div class="hands-b"><h2>${esc(e.t)}</h2><p>${esc(e.d)}</p>${e.alerte ? `<p class="al">${esc(e.alerte)}</p>` : ''}${e.timer ? `<p>Temps à prévoir : ${fmt(e.timer)}</p>` : ''}</div>
+    <div class="hands-n"><button class="btn ghost" data-a="hstep" data-d="-1" ${i ? '' : 'disabled'}>Retour</button><button class="btn" data-a="hstep" data-d="1">${i === n - 1 ? 'Terminer' : 'Suivant'}</button></div>`;
+  el.hidden = false;
+}
+
+const SAMPLE = [{
+  id: 'exemple-courses', type: 'checklist', titre: 'Courses du week-end', sous: 'Exemple à modifier', tags: ['exemple'],
+  sections: [{titre: 'Marché', items: [{t: 'Tomates', prix: 4}, {t: 'Basilic'}]}]
+}];
+function importView() {
+  return {
+    cfg: {cover: false, skin: 'mint', title: 'Importer', right: THEME_BTN},
+    body: `<div class="how"><p><b>1.</b> Claude te donne un fichier JSON en fin de discussion.</p><p><b>2.</b> Colle-le ici (ou choisis le fichier).</p>
+    <p><b>3.</b> Même <b>id</b> = la fiche est mise à jour. Types : checklist, tuto, decision. Pour créer un projet en même temps : {"projets": […], "fiches": […]}.</p></div>
+    <button class="btn wide" data-a="paste">Coller et importer</button>
+    <textarea class="imp" id="imp" spellcheck="false" placeholder='[{ "id": "…", "type": "tuto", "titre": "…", "etapes": [ … ] }]'>${esc(S.imp)}</textarea>
+    <div class="msg" id="msg"></div>
+    <div class="row2"><button class="btn ghost" data-a="sample">Charger un exemple</button><button class="btn" data-a="import">Importer</button></div>
+    <label class="btn ghost wide" for="file">Choisir un fichier .json</label><input type="file" id="file" accept=".json,application/json" hidden>
+    <h3 class="sub-h">Sauvegarde</h3>
+    <button class="btn ghost wide" data-a="export">Exporter tout (JSON)</button>
+    <p class="rs">Contient aussi tes photos. Réimporte ce fichier pour tout restaurer.</p>`
+  };
+}
+function render(keepScroll) {
+  const v = S.open ? ficheView(cur()) : S.courses ? coursesView() : S.tab === 'accueil' ? accueilView() : S.tab === 'fiches' ? fichesView() : S.tab === 'projets' ? projetsView() : importView();
+  S.cover = !!v.cfg.cover; S.c2 = !!v.cfg.c2;
+  const hd = $('#hd'), sk = v.cfg.skin || 'violet', on = sk === 'violet' ? '#FFF' : '#17104A';
+  [['--c', `var(--${sk})`], ['--on', on]].forEach(([k, x]) => hd.style.setProperty(k, x));
+  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.documentElement).getPropertyValue('--' + sk).trim();
+  hd.classList.toggle('slim', !S.cover);
+  hd.innerHTML = hdHTML(v.cfg);
+  $('#top').innerHTML = topHTML(v.cfg);
+  $('#app').innerHTML = v.body;
+  paintNav();
+  paintHands();
+  measure();
+  if (!keepScroll) window.scrollTo(0, 0);
+  layout();
+}
+/* changement d'écran : fondu glissé quand le navigateur sait le faire */
+function go() {
+  if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) { paintNav(); document.startViewTransition(() => render()); }
+  else render();
+}
+
+/* ---------- import ---------- */
+function msg(t, ok) { const m = $('#msg'); if (m) { m.textContent = t; m.className = 'msg ' + (ok ? 'ok' : 'err'); } }
+function norm(o, ids) {
+  if (!o || typeof o !== 'object') return 'Chaque fiche doit être un objet.';
+  if (!o.id || !o.titre) return 'Il manque "id" ou "titre".';
+  if (!TYPES[o.type]) return `Type inconnu : "${o.type}". Attendu : checklist, tuto ou decision.`;
+  const f = {id: String(o.id), type: o.type, titre: String(o.titre), sous: o.sous || '', tags: Array.isArray(o.tags) ? o.tags.map(String) : [],
+    projet: o.projet ? String(o.projet) : null, statut: STAT[o.statut] ? o.statut : 'todo'};
+  if (f.projet && !ids.has(f.projet)) return `Projet inconnu : "${f.projet}". Ajoute-le dans "projets".`;
+  const okSvg = x => x && typeof x.svg === 'string' && x.svg.trim().startsWith('<svg');
+  const okImg = x => x && typeof x.src === 'string' && x.src.startsWith('data:image/');
+  const ph = a => (Array.isArray(a) ? a : []).filter(okImg).map(x => ({src: x.src, cap: String(x.cap || '')}));
+  f.photos = ph(o.photos);
+  f.schemas = (Array.isArray(o.schemas) ? o.schemas : []).filter(okSvg).map(x => ({svg: x.svg, legende: String(x.legende || '')}));
+  if (o.type === 'checklist') {
+    const secs = Array.isArray(o.sections) ? o.sections : [{titre: '', items: o.items || []}];
+    f.sections = secs.map(s => ({titre: s.titre || '', items: (s.items || []).map(i => ({t: String(i.t || i), prix: Number(i.prix) || 0, done: !!i.done, ...(typeof i.reel === 'number' ? {reel: i.reel} : {})}))}));
+    if (!allItems(f).length && !o.id) return 'Une checklist a besoin d\'au moins un élément.';
+  }
+  if (o.type === 'tuto') {
+    f.etapes = (o.etapes || []).map(e => ({t: String(e.t || ''), d: String(e.d || ''), timer: Number(e.timer) || 0, alerte: e.alerte || '', schema: okSvg(e.schema) ? {svg: e.schema.svg, legende: String(e.schema.legende || '')} : null, photos: ph(e.photos)}));
+    if (!f.etapes.length) return 'Un tuto a besoin d\'au moins une étape ("etapes").';
+  }
+  if (o.type === 'decision') {
+    f.options = (o.options || []).map(p => ({titre: String(p.titre || ''), pour: (p.pour || []).map(String), contre: (p.contre || []).map(String)}));
+    f.note = o.note || '';
+    if (Number.isInteger(o.choix) && f.options[o.choix]) { f.choix = o.choix; f.choixLe = Number(o.choixLe) || Date.now(); }
+    if (!f.options.length) return 'Une décision a besoin d\'au moins une option ("options").';
+  }
+  return f;
+}
+function doImport() {
+  S.imp = $('#imp').value;
+  let data;
+  try { data = JSON.parse(S.imp); } catch (e) { return msg('JSON illisible : ' + e.message); }
+  let projs = [], list;
+  if (Array.isArray(data)) list = data;
+  else if (data && typeof data === 'object' && (data.fiches || data.projets)) { projs = data.projets || []; list = data.fiches || []; }
+  else list = [data];
+  const ids = new Set(S.projets.map(p => p.id));
+  for (const p of projs) { if (!p || !p.id || !p.titre) return msg('Un projet a besoin de "id" et "titre".'); ids.add(String(p.id)); }
+  const out = [];
+  for (const o of list) { const f = norm(o, ids); if (typeof f === 'string') return msg(f); out.push(f); }
+  projs.forEach(p => {
+    const k = S.projets.findIndex(x => x.id === String(p.id)), np = {id: String(p.id), titre: String(p.titre), desc: String(p.desc || '')};
+    const j = Array.isArray(p.journal) ? p.journal.filter(e => e && Number(e.d) && (e.t || String(e.src || '').startsWith('data:image/'))) : (k >= 0 ? S.projets[k].journal : null);
+    if (j) np.journal = j.map(e => e.src ? {d: Number(e.d), src: String(e.src)} : {d: Number(e.d), t: String(e.t)});
+    if (k >= 0) S.projets[k] = np; else S.projets.push(np);
+  });
+  let added = 0, upd = 0;
+  const fresh = [];
+  out.forEach(f => {
+    const k = S.fiches.findIndex(x => x.id === f.id);
+    if (k >= 0) {
+      const old = S.fiches[k]; if (!f.photos.length) f.photos = old.photos || [];
+      if (f.etapes && old.etapes) f.etapes.forEach((e, i) => { if (!e.photos.length) e.photos = (old.etapes[i] || {}).photos || []; });
+      if (f.sections && old.sections) { const paid = new Map(allItems(old).filter(i => i.reel != null).map(i => [i.t, i.reel])); allItems(f).forEach(i => { if (i.reel == null && paid.has(i.t)) i.reel = paid.get(i.t); }); }
+      if (f.options && f.choix == null && old.options && old.options[old.choix]) { const c = f.options.findIndex(x => x.titre === old.options[old.choix].titre); if (c >= 0) { f.choix = c; f.choixLe = old.choixLe; } }
+      S.fiches[k] = f; upd++;
+    } else { fresh.push(f); added++; }
+  });
+  S.fiches = [...fresh, ...S.fiches];
+  S.imp = ''; S.tab = 'accueil'; S.projOpen = null; S.open = out.length === 1 ? out[0].id : null; save(); render();
+  toast(`${added} ajoutée${added > 1 ? 's' : ''}, ${upd} mise${upd > 1 ? 's' : ''} à jour`);
+}
+
+/* ---------- timers + wake lock ---------- */
+function startTimer() {
+  const f = cur(), i = S.steps[f.id] || 0, st = f.etapes[i], k = f.id + ':' + i;
+  const t = S.timers[k] || (S.timers[k] = {left: st.timer, run: false});
+  if (t.run) { t.left = Math.max(0, Math.ceil((t.end - Date.now()) / 1000)); t.run = false; }
+  else { if (t.left <= 0) t.left = st.timer; t.end = Date.now() + t.left * 1000; t.run = true; }
+  save(); render(true);
+}
+setInterval(() => {
+  let fin = false;
+  for (const k in S.timers) {
+    const t = S.timers[k];
+    if (t.run) { t.left = Math.max(0, Math.ceil((t.end - Date.now()) / 1000)); if (!t.left) { t.run = false; fin = true; } }
+  }
+  if (fin) { toast('Minuteur terminé'); save(); render(true); return; }
+  const el = document.querySelector('#tdisp .hl');
+  if (el && S.open) { const t = S.timers[S.open + ':' + (S.steps[S.open] || 0)]; if (t && t.run) el.textContent = fmt(t.left); }
+}, 500);
+async function wake(on) {
+  try {
+    if (on && navigator.wakeLock && !S.lock) S.lock = await navigator.wakeLock.request('screen');
+    if (!on && S.lock) { await S.lock.release(); S.lock = null; }
+  } catch (e) { S.lock = null; }
+}
+
+/* ---------- events ---------- */
+function toggleTheme() {
+  const r = document.documentElement;
+  const dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  r.dataset.theme = dark ? 'light' : 'dark';
+}
+function burst(x, y) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cols = ['#5B2BFF', '#FF6A2B', '#FFE500', '#19E3A2', '#FF5FAE'];
+  for (let k = 0; k < 18; k++) {
+    const b = document.createElement('i'); b.className = 'bit';
+    b.style.cssText = `left:${x}px;top:${y}px;background:${cols[k % 5]}`; document.body.appendChild(b);
+    const a = k / 18 * 6.283, r = 45 + Math.random() * 60;
+    b.animate([{transform: 'none', opacity: 1}, {transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r + 30}px) rotate(${r * 4}deg)`, opacity: 0}], {duration: 600, easing: 'cubic-bezier(.1,.7,.3,1)'}).onfinish = () => b.remove();
+  }
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('#lb')) { $('#lb').hidden = true; return; }
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const a = b.dataset.a, f = S.open ? cur() : null;
+  if (a !== 'del') S.del = null;
+  if (['tab', 'open', 'back', 'proj', 'courses'].includes(a)) S.edit = false;
+  if (a === 'tab') { S.courses = false; S.tab = b.dataset.t; S.open = null; S.projOpen = null; wake(false); go(); }
+  else if (a === 'open') { S.open = b.dataset.id; if (cur().type === 'tuto') wake(true); go(); }
+  else if (a === 'back') { if (S.open) S.open = null; else if (S.courses) S.courses = false; else S.projOpen = null; wake(false); go(); }
+  else if (a === 'proj') { S.projOpen = b.dataset.id; go(); }
+  else if (a === 'kind') { S.f = b.dataset.f; S.pf = 'tous'; render(true); window.scrollTo({top: $('#hd').offsetHeight - C, behavior: 'smooth'}); }
+  else if (a === 'see') window.scrollTo({top: $('#hd').offsetHeight - C, behavior: 'smooth'});
+  else if (a === 'theme') toggleTheme();
+  else if (a === 'filter') { S.f = b.dataset.f; render(true); }
+  else if (a === 'pfilter') { S.pf = b.dataset.p; render(true); }
+  else if (a === 'resume') { const p = activeProj(), t = (p ? S.fiches.find(x => x.projet === p.id && x.statut !== 'done') : null) || S.fiches.find(x => x.statut !== 'done'); if (t) { S.open = t.id; if (t.type === 'tuto') wake(true); render(); } else toast('Tout est fini'); }
+  else if (a === 'toggle') { const i = f.sections[+b.dataset.s].items[+b.dataset.i]; i.done = !i.done; if (i.done) burst(e.clientX, e.clientY); else delete i.reel; autoStatus(f); save(); render(true); }
+  else if (a === 'add') addItem(f);
+  else if (a === 'buy') { const g = S.fiches.find(x => x.id === b.dataset.id); g.sections[+b.dataset.s].items[+b.dataset.i].done = true; autoStatus(g); burst(e.clientX, e.clientY); save(); render(true); }
+  else if (a === 'courses') { S.courses = true; go(); }
+  else if (a === 'pick') { const k = +b.dataset.k; if (f.choix === k) { delete f.choix; delete f.choixLe; f.statut = 'doing'; } else { f.choix = k; f.choixLe = Date.now(); f.statut = 'done'; burst(e.clientX, e.clientY); } save(); render(true); }
+  else if (a === 'edit') { S.edit = !S.edit; if (!S.edit) { if (f.type === 'checklist') autoStatus(f); save(); } go(); }
+  else if (a === 'more') { const l = b.dataset.list; at(f, l).push(blank(l)); save(); render(true); }
+  else if (a === 'rm') { const l = b.dataset.list, arr = at(f, l); if ((l === 'etapes' || l === 'options') && arr.length === 1) { toast('Il en faut au moins un'); return; }
+    arr.splice(+b.dataset.i, 1); if (l === 'options') { delete f.choix; delete f.choixLe; } if (l === 'etapes') { S.steps[f.id] = 0; Object.keys(S.timers).filter(k => k.startsWith(f.id + ':')).forEach(k => delete S.timers[k]); } save(); render(true); }
+  else if (a === 'new') newFiche(b.dataset.type, S.tab === 'projets' ? S.projOpen : null);
+  else if (a === 'hands') { S.hands = f.id; if (f.statut === 'todo') f.statut = 'doing'; wake(true); save(); render(true); }
+  else if (a === 'unhands') { S.hands = null; render(true); }
+  else if (a === 'hstep') { const g = S.fiches.find(x => x.id === S.hands), n = g.etapes.length, i = S.steps[g.id] || 0, d = +b.dataset.d;
+    if (d > 0 && i >= n - 1) { g.statut = 'done'; S.hands = null; toast('Tuto terminé'); } else S.steps[g.id] = Math.max(0, Math.min(n - 1, i + d)); save(); render(true); }
+  else if (a === 'note') { const t = $('#note').value.trim(); if (!t) { toast('Écris une note d\'abord'); return; } const p = S.projets.find(x => x.id === S.projOpen); (p.journal = p.journal || []).push({d: Date.now(), t}); save(); render(true); }
+  else if (a === 'point') copy(pointText(S.projets.find(x => x.id === S.projOpen)));
+  else if (a === 'paste') { (navigator.clipboard && navigator.clipboard.readText ? navigator.clipboard.readText() : Promise.reject()).then(t => { $('#imp').value = t; doImport(); }).catch(() => msg('Collage refusé ici : colle dans la zone puis touche Importer.')); }
+  else if (a === 'status') { f.statut = NEXT[f.statut]; save(); render(true); }
+  else if (a === 'goto') { S.steps[f.id] = +b.dataset.i; save(); render(true); }
+  else if (a === 'step') {
+    const n = f.etapes.length, i = S.steps[f.id] || 0, d = +b.dataset.d;
+    if (d > 0 && i === n - 1) { f.statut = 'done'; save(); render(true); burst(e.clientX, e.clientY); toast('Tuto terminé'); return; }
+    S.steps[f.id] = Math.max(0, Math.min(n - 1, i + d)); if (f.statut === 'todo') f.statut = 'doing'; save(); render();
+  }
+  else if (a === 'timer') startTimer();
+  else if (a === 'treset') { const i = S.steps[f.id] || 0; delete S.timers[f.id + ':' + i]; save(); render(true); }
+  else if (a === 'copy') copy(toText(f));
+  else if (a === 'sample') { S.imp = JSON.stringify(SAMPLE, null, 2); render(true); }
+  else if (a === 'import') doImport();
+  else if (a === 'export') exportAll();
+  else if (a === 'del') {
+    const k = b.dataset.k;
+    if (S.del !== k) { S.del = k; render(true); return; }
+    S.del = null;
+    if (k.startsWith('j:')) S.projets.find(x => x.id === S.projOpen).journal.splice(+k.slice(2), 1);
+    else if (k.startsWith('f:')) { S.fiches = S.fiches.filter(x => 'f:' + x.id !== k); S.open = null; wake(false); }
+    else { const id = k.slice(2); S.projets = S.projets.filter(x => x.id !== id); S.fiches.forEach(x => { if (x.projet === id) x.projet = null; }); S.projOpen = null; }
+    S.edit = false; save(); render(k.startsWith('j:')); toast('Supprimé');
+  }
+  else if (a === 'pt') S.pt = b.dataset.t;
+  else if (a === 'lb') { const lb = $('#lb'); lb.className = 'lb' + (b.closest('.sch') ? ' sch' : ''); lb.innerHTML = `<img src="${b.src}" alt=""><button aria-label="Fermer">✕</button>`; lb.hidden = false; }
+});
+function addItem(f) {
+  const t = $('#add-t').value.trim();
+  if (!t) { $('#add-t').focus(); return; }
+  f.sections[f.sections.length - 1].items.push({t, prix: num($('#add-p').value) || 0, done: false});
+  autoStatus(f); save(); render(true); $('#add-t').focus({preventScroll: true});
+}
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.target.id === 'add-t' || e.target.id === 'add-p')) addItem(cur()); });
+document.addEventListener('input', e => {
+  if (e.target.dataset.path) { setPath(cur(), e.target.dataset.path, e.target.value); save(); return; }
+  if (e.target.dataset.paid) { const [si, ii] = e.target.dataset.paid.split('.'), i = cur().sections[si].items[ii], n = num(e.target.value); if (n === null) delete i.reel; else i.reel = n; save(); return; }
+  if (e.target.id === 'q') { S.q = e.target.value; $('#list').innerHTML = listHTML(); }
+});
+document.addEventListener('change', e => {
+  if (e.target.dataset.paid) { setTimeout(() => { if (!document.activeElement.matches('input,textarea')) render(true); }, 100); return; }
+  if (e.target.id === 'photo' && e.target.files[0] && !S.open && S.pt === 'journal') {
+    const p = S.projets.find(x => x.id === S.projOpen), file = e.target.files[0]; e.target.value = '';
+    shrink(file).then(src => { (p.journal = p.journal || []).push({d: Date.now(), src}); save(); render(true); toast('Photo ajoutée'); }).catch(() => toast('Image illisible'));
+    return;
+  }
+  if (e.target.id === 'photo' && e.target.files[0] && S.open) {
+    const f = cur(), file = e.target.files[0]; e.target.value = '';
+    shrink(file).then(src => {
+      const tgt = (f.type === 'tuto' && S.pt === 'step') ? f.etapes[Math.min(S.steps[f.id] || 0, f.etapes.length - 1)] : f;
+      (tgt.photos = tgt.photos || []).push({src, cap: ''});
+      save(); render(true); toast('Photo ajoutée');
+    }).catch(() => toast('Image illisible'));
+    return;
+  }
+  if (e.target.id === 'file' && e.target.files[0]) {
+    const r = new FileReader();
+    r.onload = () => { S.imp = String(r.result); render(true); };
+    r.readAsText(e.target.files[0]);
+  }
+});
+async function boot() {
+  try {
+    const d = await DB.get('state');
+    if (d) { S.projets = d.projets || []; S.fiches = d.fiches || []; S.steps = d.steps || {}; S.timers = d.timers || {}; S.lastExport = d.lastExport || 0; }
+  } catch (e) { toast('Stockage local indisponible'); }
+  render();
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+}
+(function () {
+  try {
+    const c = document.createElement('canvas'); c.width = c.height = 180;
+    const x = c.getContext('2d');
+    x.fillStyle = '#B6A8FF'; x.fillRect(0, 0, 180, 180);
+    [['#FFD23F', 36, 70], ['#3DDBA7', 76, 105], ['#FF7BAC', 116, 140]].forEach(([col, px, h]) => { x.fillStyle = col; x.fillRect(px, 150 - h, 28, h); });
+    x.fillStyle = '#1E1B4B'; x.fillRect(28, 150, 124, 8);
+    const l = document.createElement('link'); l.rel = 'apple-touch-icon'; l.href = c.toDataURL('image/png'); document.head.appendChild(l);
+  } catch (e) {}
+})();
+boot();
+
+</script>
+<script>setTimeout(()=>{if(!S.fiches.length&&!localStorage.getItem('seed')){localStorage.setItem('seed','1');const d={"projets": [{"id": "demo", "titre": "Potager sur balcon", "desc": "Exemple de démonstration"}], "fiches": [{"id": "d1", "type": "checklist", "titre": "Matériel à réunir", "projet": "demo", "sections": [{"titre": "Achats", "items": [{"t": "Trois bacs de 40 L"}, {"t": "Terreau"}, {"t": "Graines de radis"}, {"t": "Arrosoir"}]}]}, {"id": "d2", "type": "tuto", "titre": "Semer des radis", "projet": "demo", "etapes": [{"t": "Remplir le bac", "d": "Laisser 3 cm sous le bord."}, {"t": "Tracer deux sillons", "d": "1 cm de profondeur."}, {"t": "Semer et couvrir", "d": "Une graine tous les 3 cm.", "timer": 60}, {"t": "Arroser en pluie", "d": "Le terreau doit rester humide."}]}, {"id": "d3", "type": "decision", "titre": "Quel arrosage ?", "projet": "demo", "options": [{"titre": "À la main", "pour": ["Rien à installer"], "contre": ["À faire chaque soir"]}, {"titre": "Goutte à goutte", "pour": ["Autonome une semaine"], "contre": ["Un peu de montage"]}]}]};const q=()=>document.querySelector('#imp');S.tab='importer';render();if(q()){q().value=JSON.stringify(d);doImport();S.tab='accueil';S.open=null;render()}}},700)</script></body>
+</html>
